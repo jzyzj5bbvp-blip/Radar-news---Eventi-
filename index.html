@@ -1,0 +1,3003 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F2F2F7" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-apple-status" />
+  <meta name="apple-mobile-web-app-title" content="Radar News" />
+  <title>Radar News &amp; Eventi</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📡</text></svg>" />
+  <style>
+    :root {
+      --bg: #F2F2F7;
+      --surface: #FFFFFF;
+      --surface-2: #F7F7FA;
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --border: rgba(60, 60, 67, 0.14);
+      --border-strong: rgba(60, 60, 67, 0.24);
+      --text: #111113;
+      --text-sec: #6C6C70;
+      --text-muted: #98989D;
+      --accent: #007AFF;
+      --accent-hover: #0066D6;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --bull: #4A908A;
+      --bear: #EA580C;
+      --ok: #248A3D;
+      --ok-soft: rgba(36, 138, 61, 0.13);
+      --warn: #B25000;
+      --warn-soft: rgba(255, 149, 0, 0.16);
+      --danger: #D70015;
+      --danger-soft: rgba(215, 0, 21, 0.12);
+      --shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+      --radius-lg: 16px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #1C1C1E;
+      --surface-2: #2C2C2E;
+      --surface-glass: rgba(28, 28, 30, 0.88);
+      --border: rgba(235, 235, 245, 0.14);
+      --border-strong: rgba(235, 235, 245, 0.26);
+      --text: #FFFFFF;
+      --text-sec: #AEAEB2;
+      --text-muted: #7C7C80;
+      --accent: #0A84FF;
+      --accent-hover: #3399FF;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --bull: #5AC8BA;
+      --bear: #FF7A33;
+      --ok: #30D158;
+      --ok-soft: rgba(48, 209, 88, 0.16);
+      --warn: #FF9F0A;
+      --warn-soft: rgba(255, 159, 10, 0.18);
+      --danger: #FF453A;
+      --danger-soft: rgba(255, 69, 58, 0.18);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(94px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px;
+    }
+
+    .app-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-sec);
+      margin-top: 1px;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    .tab-page { display: none; flex-direction: column; gap: 13px; }
+    .tab-page.active { display: flex; animation: fadeSlide 0.18s ease; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0.5; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .primary-cta {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      font-family: var(--font);
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.14s, opacity 0.2s, background-color 0.2s;
+    }
+
+    .primary-cta:hover { background: var(--accent-hover); }
+    .primary-cta:active { transform: scale(0.985); }
+    .primary-cta:disabled { opacity: 0.65; cursor: wait; }
+
+    .spin { display: inline-block; animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .sync-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-sec);
+    }
+
+    .status-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .status-pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .status-pill.warn { background: var(--warn-soft); color: var(--warn); }
+
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sec);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow);
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .topic-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(128,128,128,0.35);
+    }
+
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .meta-text {
+      font-family: var(--mono);
+      font-size: 0.69rem;
+      color: var(--text-sec);
+    }
+
+    .news-headline {
+      font-size: 0.99rem;
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: -0.015em;
+    }
+
+    .news-summary {
+      font-size: 0.86rem;
+      line-height: 1.48;
+      color: var(--text-sec);
+    }
+
+    .event-badge-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 122, 255, 0.25);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .news-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+
+    .ext-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cal-toolbar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .ios-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: var(--font);
+      font-size: 0.81rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .ios-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .ios-btn:active { transform: scale(0.97); }
+
+    .month-cal-card {
+      padding: 14px 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .month-cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 4px;
+    }
+
+    .month-cal-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: capitalize;
+    }
+
+    .month-nav-group { display: flex; align-items: center; gap: 6px; }
+
+    .cal-nav-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .cal-today-btn {
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--accent);
+      font-family: var(--font);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .cal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-day-cell {
+      height: 48px;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      position: relative;
+      transition: background-color 0.14s, transform 0.12s;
+    }
+
+    .cal-day-cell:active { transform: scale(0.94); background: var(--surface-2); }
+
+    .cal-day-cell.today .cal-day-num {
+      color: var(--accent);
+      font-weight: 800;
+      box-shadow: inset 0 0 0 1.6px var(--accent);
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-day-cell.has-events {
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .cal-count-badge {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #FFFFFF;
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
+
+    .cal-dots-row {
+      display: flex;
+      gap: 2.5px;
+      height: 5px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-ev-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .cal-scope-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented-mini {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+      box-shadow: var(--shadow);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-family: var(--font);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active { background: var(--text); color: var(--bg); }
+
+    .group-header {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-sec);
+      padding: 6px 4px 2px;
+    }
+
+    .event-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .event-top { display: flex; gap: 12px; align-items: flex-start; }
+
+    .cal-box {
+      width: 54px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 6px 4px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .cal-month { font-family: var(--mono); font-size: 0.64rem; font-weight: 700; color: var(--danger); text-transform: uppercase; }
+    .cal-day { font-family: var(--mono); font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+    .cal-time { font-family: var(--mono); font-size: 0.62rem; color: var(--text-sec); margin-top: 2px; }
+
+    .event-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .event-title { font-size: 0.98rem; font-weight: 700; line-height: 1.3; }
+    .event-reason { font-size: 0.83rem; line-height: 1.44; color: var(--text-sec); }
+
+    .notes-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+
+    .notes-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sec);
+      margin-bottom: 4px;
+    }
+
+    .notes-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.85rem;
+      line-height: 1.4;
+      resize: none;
+      outline: none;
+      min-height: 36px;
+    }
+
+    .event-actions { display: flex; gap: 8px; align-items: center; }
+
+    .del-icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--danger-soft);
+      background: var(--danger-soft);
+      color: var(--danger);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .day-page-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 110;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .day-page-overlay.open {
+      display: flex;
+      animation: slideInRight 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(28px); opacity: 0.5; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    .day-page-inner {
+      width: 100%;
+      max-width: 540px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .day-page-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: calc(12px + env(safe-area-inset-top)) 14px 12px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-back-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-family: var(--font);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .day-nav-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .day-page-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px calc(30px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .isin-header-card { display: flex; flex-direction: column; gap: 11px; }
+    .isin-top-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+
+    .isin-code-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-block;
+    }
+
+    .sentiment-pill {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .sentiment-pill.pos { background: var(--ok-soft); color: var(--ok); }
+    .sentiment-pill.neu { background: var(--accent-soft); color: var(--accent); }
+    .sentiment-pill.cau { background: var(--warn-soft); color: var(--warn); }
+
+    .sources-status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-sec);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sources-detail-box {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+    .sources-detail-box.open { display: flex; }
+
+    .price-edit-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    .price-input-inline {
+      width: 92px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      text-align: right;
+      outline: none;
+    }
+
+    .horizon-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .horizon-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .horizon-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .chart-box { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+    .forecast-svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .chart-grid-line { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
+    .chart-axis-txt { font-family: var(--mono); font-size: 9.5px; fill: var(--text-muted); }
+    .chart-pt { cursor: pointer; transition: r 0.15s; }
+
+    .chart-legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-sec);
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-line { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+
+    .readout-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .readout-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 9px;
+      text-align: center;
+    }
+
+    .rc-lbl { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; color: var(--text-sec); }
+    .rc-val { font-family: var(--mono); font-size: 0.92rem; font-weight: 800; margin-top: 2px; }
+    .rc-pct { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; margin-top: 1px; }
+
+    .bullet-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-sec);
+    }
+
+    .disclaimer-txt {
+      font-size: 0.71rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 4px 6px;
+    }
+
+    .section-heading {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-sec);
+      padding: 2px 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topic-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .topic-title-wrap { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; font-weight: 700; min-width: 0; flex-wrap: wrap; }
+    .rss-list { display: flex; flex-direction: column; gap: 6px; }
+
+    .rss-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--text-sec);
+    }
+    .rss-url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-family: var(--font);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-btn.danger { color: var(--danger); border-color: var(--danger-soft); background: var(--danger-soft); }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-sec);
+      margin-bottom: 6px;
+    }
+
+    .input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent); }
+
+    .bottom-tabbar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      z-index: 60;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 12px;
+      font-family: var(--font);
+      font-size: 0.66rem;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tab-btn .tab-ico { font-size: 1.2rem; line-height: 1.1; }
+    .tab-btn.active { color: var(--accent); font-weight: 700; }
+
+    .tab-count {
+      position: absolute;
+      top: 1px;
+      right: 16%;
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-sec);
+    }
+
+    .tab-btn.active .tab-count {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--text-sec);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 130;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      padding: 10px 18px calc(24px + env(safe-area-inset-bottom));
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(36px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--border-strong);
+      margin: 0 auto 12px;
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-title { font-size: 1.06rem; font-weight: 800; }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      justify-items: center;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      box-shadow: inset 0 0 0 1px rgba(128,128,128,0.35);
+      cursor: pointer;
+    }
+
+    .swatch.selected {
+      transform: scale(1.16);
+      border-color: var(--text);
+      box-shadow: 0 0 0 2px var(--surface);
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+
+    .emoji-btn {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .emoji-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-bar">
+      <div>
+        <div class="app-title"><span>📡</span><span>Radar News &amp; Eventi</span></div>
+        <div class="app-subtitle" id="header-sub">Notizie, scadenze &amp; proiezioni ETF</div>
+      </div>
+      <button class="icon-btn" id="theme-btn" aria-label="Cambia tema" title="Tema chiaro/scuro">
+        <span id="theme-ico">🌙</span>
+      </button>
+    </header>
+
+    <section class="tab-page active" id="page-notizie">
+      <div class="card">
+        <button class="primary-cta" id="refresh-radar-btn">
+          <span id="refresh-ico">↻</span>
+          <span id="refresh-lbl">Aggiorna Radar</span>
+        </button>
+        <div class="sync-row">
+          <span id="last-sync-txt">Ultimo agg.: mai</span>
+          <span class="status-pill warn" id="gemini-pill">🔑 Configura Gemini</span>
+        </div>
+      </div>
+
+      <div class="filter-scroll" id="news-filters"></div>
+      <div id="news-container" style="display:flex; flex-direction:column; gap:11px;"></div>
+    </section>
+
+    <section class="tab-page" id="page-calendario">
+      <div class="cal-toolbar">
+        <button class="ios-btn primary" id="open-manual-ev-btn">+ Nuovo Appunto/Evento</button>
+        <button class="ios-btn" id="export-all-ics-btn">📅 Esporta tutti (.ics)</button>
+      </div>
+
+      <div class="card month-cal-card">
+        <div class="month-cal-header">
+          <div class="month-cal-title" id="cal-month-title">Novembre 2026</div>
+          <div class="month-nav-group">
+            <button type="button" class="cal-today-btn" id="cal-today-btn">Oggi</button>
+            <button type="button" class="cal-nav-btn" id="cal-prev-btn" aria-label="Mese precedente">‹</button>
+            <button type="button" class="cal-nav-btn" id="cal-next-btn" aria-label="Mese successivo">›</button>
+          </div>
+        </div>
+        <div class="cal-weekdays">
+          <span>LUN</span><span>MAR</span><span>MER</span><span>GIO</span><span>VEN</span><span>SAB</span><span>DOM</span>
+        </div>
+        <div class="cal-days-grid" id="cal-days-grid"></div>
+        <div class="meta-text" style="text-align:center; padding-top:2px;">Tocca un giorno per aprire la sua scheda dedicata</div>
+      </div>
+
+      <div class="filter-scroll" id="cal-filters"></div>
+
+      <div class="cal-scope-bar">
+        <div class="segmented-mini" id="cal-scope-seg">
+          <button type="button" class="seg-btn active" data-scope="upcoming">Tutti i prossimi</button>
+          <button type="button" class="seg-btn" data-scope="month">Solo questo mese</button>
+        </div>
+      </div>
+
+      <div id="events-container" style="display:flex; flex-direction:column; gap:11px;"></div>
+    </section>
+
+    <section class="tab-page" id="page-previsioni">
+      <div class="filter-scroll" id="isin-selector-bar"></div>
+      <div id="forecast-content" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
+
+    <section class="tab-page" id="page-temi">
+      <div class="section-heading">
+        <span>API Gemini (Analisi AI)</span>
+        <span style="font-weight:500; text-transform:none;" id="gemini-model-tag">gemini-2.5-flash</span>
+      </div>
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label" for="api-key-input">Gemini API Key (salvata solo sul tuo iPhone)</label>
+          <input type="password" id="api-key-input" class="input" placeholder="AIzaSy..." autocomplete="off" />
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <button type="button" class="ios-btn primary" id="save-api-btn" style="flex:1;">Salva Chiave Gemini</button>
+          <button type="button" class="ios-btn" id="toggle-key-vis-btn" title="Mostra/Nascondi">👁️</button>
+        </div>
+        <div style="font-size:0.75rem; color:var(--text-sec); margin-top:8px; line-height:1.45;">
+          Chiave gratuita su <strong>aistudio.google.com</strong> → <em>Get API key</em>. Usa <code>gemini-2.5-flash</code> con JSON Schema.
+        </div>
+      </div>
+
+      <div class="section-heading">
+        <span>I Miei Temi, ISIN &amp; Fonti</span>
+        <button type="button" class="mini-btn" id="open-new-topic-btn">+ Nuovo Tema / ISIN</button>
+      </div>
+      <div id="topics-container" style="display:flex; flex-direction:column; gap:10px;"></div>
+
+      <div class="section-heading"><span>Backup Dati (JSON)</span></div>
+      <div class="card" style="display:flex; gap:8px;">
+        <button type="button" class="ios-btn" id="export-json-btn" style="flex:1;">⬇️ Esporta Backup</button>
+        <button type="button" class="ios-btn" id="import-json-btn" style="flex:1;">⬆️ Importa Backup</button>
+        <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
+      </div>
+
+      <div style="text-align:center; margin-top:4px;">
+        <button type="button" id="force-refresh-btn" style="background:transparent; border:none; font-family:var(--mono); font-size:0.7rem; color:var(--text-muted); cursor:pointer; padding:6px;">
+          ↻ Aggiorna versione app
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-tabbar" aria-label="Menu principale">
+    <button class="tab-btn active" data-tab="notizie">
+      <span class="tab-ico">📰</span>
+      <span>Notizie</span>
+      <span class="tab-count" id="count-news">0</span>
+    </button>
+    <button class="tab-btn" data-tab="calendario">
+      <span class="tab-ico">📅</span>
+      <span>Calendario</span>
+      <span class="tab-count" id="count-events">0</span>
+    </button>
+    <button class="tab-btn" data-tab="previsioni">
+      <span class="tab-ico">📈</span>
+      <span>Previsioni</span>
+    </button>
+    <button class="tab-btn" data-tab="temi">
+      <span class="tab-ico">🎯</span>
+      <span>Temi &amp; Fonti</span>
+    </button>
+  </nav>
+
+  <div class="day-page-overlay" id="day-page-overlay" role="dialog" aria-modal="true">
+    <div class="day-page-inner">
+      <header class="day-page-nav">
+        <button type="button" class="day-back-btn" id="day-back-btn">‹ Calendario</button>
+        <div class="day-nav-title" id="day-nav-title">10 Dicembre 2026</div>
+        <button type="button" class="day-back-btn" id="day-add-ev-btn">+ Aggiungi</button>
+      </header>
+      <div class="day-page-body" id="day-page-body"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="topic-modal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title" id="topic-modal-title">Nuovo Tema</div>
+        <button class="icon-btn" data-close="topic-modal" style="width:30px; height:30px;">✕</button>
+      </div>
+      <form id="topic-form">
+        <input type="hidden" id="edit-topic-id" value="" />
+        <div class="form-group">
+          <label class="form-label" for="tm-name">Nome Tema o ETF</label>
+          <input type="text" id="tm-name" class="input" placeholder="Es. IE00BMVB5N38 oppure Padel &amp; Sport" required maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="tm-isin">Codice ISIN (opzionale, abilita la scheda Previsioni)</label>
+          <input type="text" id="tm-isin" class="input" style="font-family:var(--mono); text-transform:uppercase;" placeholder="Es. IE00BMVB5N38" maxlength="16" />
+        </div>
+        <div class="form-group" id="tm-first-rss-wrap">
+          <label class="form-label" for="tm-rss">Link pagina / RSS (o parola chiave Google News)</label>
+          <input type="text" id="tm-rss" class="input" placeholder="https://... oppure es. 'Vanguard LifeStrategy'" />
+        </div>
+        <div class="form-group">
+          <span class="form-label">Colore</span>
+          <div class="swatch-grid" id="tm-swatches"></div>
+        </div>
+        <div class="form-group">
+          <span class="form-label">Emoji</span>
+          <div class="emoji-grid" id="tm-emojis"></div>
+        </div>
+        <button type="submit" class="primary-cta" id="tm-save-btn">Salva Tema</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="event-modal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-title">Nuovo Appunto / Evento</div>
+        <button class="icon-btn" data-close="event-modal" style="width:30px; height:30px;">✕</button>
+      </div>
+      <form id="manual-event-form">
+        <div class="form-group">
+          <label class="form-label" for="ev-title">Titolo evento</label>
+          <input type="text" id="ev-title" class="input" placeholder="Es. Riunione BCE tassi / Torneo Padel" required maxlength="90" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ev-topic">Tema di riferimento</label>
+          <select id="ev-topic" class="input"></select>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label" for="ev-date">Data</label>
+            <input type="date" id="ev-date" class="input" style="font-family:var(--mono);" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="ev-time">Ora (opzionale)</label>
+            <input type="time" id="ev-time" class="input" style="font-family:var(--mono);" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ev-reason">Perché è interessante / Dettagli</label>
+          <input type="text" id="ev-reason" class="input" placeholder="Breve descrizione..." maxlength="160" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ev-notes">I miei appunti</label>
+          <textarea id="ev-notes" class="input" rows="2" placeholder="Note personali..."></textarea>
+        </div>
+        <button type="submit" class="primary-cta">Salva nel Calendario</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const KEYS = {
+        TOPICS: 'radar_ne_topics_v1',
+        NEWS: 'radar_ne_news_v1',
+        EVENTS: 'radar_ne_events_v1',
+        FORECASTS: 'radar_ne_forecasts_v1',
+        PRICES: 'radar_ne_prices_v1',
+        SOURCE_STATS: 'radar_ne_source_stats_v1',
+        CUSTOM_PROMPTS: 'radar_ne_custom_prompts_v1',
+        API_KEY: 'radar_ne_gemini_key_v1',
+        LAST_SYNC: 'radar_ne_last_sync_v1',
+        THEME: 'radar_ne_theme_v1',
+        MIG_IE00: 'radar_ne_mig_ie00_v1'
+      };
+
+      const SWATCH_COLORS = [
+        '#C66A4A', '#3D8B68', '#4F7CAC', '#D49A42', '#C45B6E', '#4A908A', '#EA580C',
+        '#E11D48', '#7C3AED', '#784B32', '#475569', '#FACC15', '#111111'
+      ];
+
+      const EMOJI_CHOICES = [
+        '🏦', '📈', '🎾', '💻', '📍', '⚡', '🛢️', '🌍',
+        '🚀', '🏆', '🎵', '🎭', '🏥', '🚗', '🪙', '✈️'
+      ];
+
+      const MONTHS_IT = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+      const MONTHS_SHORT = ['GEN','FEB','MAR','APR','MAG','GIU','LUG','AGO','SET','OTT','NOV','DIC'];
+
+      const googleRss = (q, lang = 'it') => {
+        const p = lang === 'en' ? 'hl=en-US&gl=US&ceid=US:en' : 'hl=it&gl=IT&ceid=IT:it';
+        return `https://news.google.com/rss/search?q=${encodeURIComponent(q)}&${p}`;
+      };
+
+      const IE00_TOPIC = {
+        id: 't-ie00bmvb5n38',
+        name: 'IE00BMVB5N38',
+        isin: 'IE00BMVB5N38',
+        icon: '🏦',
+        color: '#4F7CAC',
+        feeds: [
+          'https://www.vanguard.co.uk/uk-fund-directory/product/etf/lifestrategy/9493/lifestrategy-40-equity-ucits',
+          'https://www.borsaitaliana.it/borsa/etf/scheda/IE00BMVB5N38.html?lang=it',
+          'https://ae.marketscreener.com/quote/etf/VANGUARD-LIFESTRATEGY-40--116441340/',
+          'https://www.easybank.at/markets/etf/tts-208744525/VAN-L-40EQ-ETF-EOD/risikomatrix',
+          'https://www.etfstream.com/etf-screener/V40D',
+          'https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html',
+          'https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.mp260910~314e508016.en.html',
+          'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm',
+          'https://home.treasury.gov/',
+          'https://tradingeconomics.com/euro-area/interest-rate',
+          'https://www.ecb.europa.eu/rss/press.html',
+          'https://www.federalreserve.gov/feeds/press_monetary.xml',
+          googleRss('IE00BMVB5N38 OR "Vanguard LifeStrategy 40" OR "tassi BCE" when:14d')
+        ]
+      };
+
+      const DEFAULT_TOPICS = [
+        IE00_TOPIC,
+        {
+          id: 't-padel-sport',
+          name: 'Padel & Sport',
+          isin: '',
+          icon: '🎾',
+          color: '#C66A4A',
+          feeds: [
+            'https://www.gazzetta.it/rss/home.xml',
+            googleRss('padel Premier Padel torneo Italia when:10d')
+          ]
+        },
+        {
+          id: 't-tech-ai',
+          name: 'Tech & AI',
+          isin: '',
+          icon: '💻',
+          color: '#7C3AED',
+          feeds: [
+            'https://www.wired.it/feed/rss',
+            'https://feeds.hwupgrade.it/rss_news.xml'
+          ]
+        },
+        {
+          id: 't-economia',
+          name: 'Economia',
+          isin: '',
+          icon: '📈',
+          color: '#3D8B68',
+          feeds: [
+            'https://www.ilsole24ore.com/rss/economia.xml',
+            'https://www.ilsole24ore.com/rss/italia--politica-economica.xml'
+          ]
+        },
+        {
+          id: 't-attualita',
+          name: 'Attualità & Eventi',
+          isin: '',
+          icon: '📍',
+          color: '#D49A42',
+          feeds: [
+            'https://www.ansa.it/sito/notizie/topnews/topnews_rss.xml',
+            'https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml'
+          ]
+        }
+      ];
+
+      const loadJson = (k, fb) => {
+        try {
+          const raw = localStorage.getItem(k);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        const init = typeof fb === 'function' ? fb() : fb;
+        localStorage.setItem(k, JSON.stringify(init));
+        return init;
+      };
+
+      let topics = loadJson(KEYS.TOPICS, () => [...DEFAULT_TOPICS]);
+      if (!localStorage.getItem(KEYS.MIG_IE00)) {
+        if (!topics.some((t) => (t.isin || '').toUpperCase() === 'IE00BMVB5N38' || t.name.toUpperCase().includes('IE00BMVB5N38'))) {
+          topics.unshift(IE00_TOPIC);
+          localStorage.setItem(KEYS.TOPICS, JSON.stringify(topics));
+        }
+        localStorage.setItem(KEYS.MIG_IE00, '1');
+      }
+
+      let newsList = loadJson(KEYS.NEWS, []);
+      let eventsList = loadJson(KEYS.EVENTS, []);
+      let forecastsMap = loadJson(KEYS.FORECASTS, {});
+      let pricesMap = loadJson(KEYS.PRICES, { IE00BMVB5N38: 26.86 });
+      let sourceStatsMap = loadJson(KEYS.SOURCE_STATS, {});
+      let customPromptsMap = loadJson(KEYS.CUSTOM_PROMPTS, {});
+      let geminiKey = localStorage.getItem(KEYS.API_KEY) || '';
+
+      const nowInit = new Date();
+      let activeTab = 'notizie';
+      let newsFilterTopic = 'ALL';
+      let calFilterTopic = 'ALL';
+      let calViewYear = nowInit.getFullYear();
+      let calViewMonth = nowInit.getMonth();
+      let calScopeMode = 'upcoming';
+      let activeDayDetailDate = null;
+
+      let selectedIsin = '';
+      let selectedHorizon = '1Y';
+      let selectedPointIdx = null;
+      let sourcesDetailsOpen = false;
+      let modalColor = SWATCH_COLORS[0];
+      let modalEmoji = EMOJI_CHOICES[0];
+
+      const saveState = () => {
+        localStorage.setItem(KEYS.TOPICS, JSON.stringify(topics));
+        localStorage.setItem(KEYS.NEWS, JSON.stringify(newsList));
+        localStorage.setItem(KEYS.EVENTS, JSON.stringify(eventsList));
+        localStorage.setItem(KEYS.FORECASTS, JSON.stringify(forecastsMap));
+        localStorage.setItem(KEYS.PRICES, JSON.stringify(pricesMap));
+        localStorage.setItem(KEYS.SOURCE_STATS, JSON.stringify(sourceStatsMap));
+        localStorage.setItem(KEYS.CUSTOM_PROMPTS, JSON.stringify(customPromptsMap));
+      };
+
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+
+      const stripHtml = (html) => {
+        const d = document.createElement('div');
+        d.innerHTML = html || '';
+        return (d.textContent || d.innerText || '').replace(/\s+/g, ' ').trim();
+      };
+
+      const todayIso = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      };
+
+      const getTopic = (id) => topics.find((t) => t.id === id) || { id:'x', name:'Generale', icon:'📰', color:'#475569' };
+
+      const getIsinTopics = () => {
+        return topics.filter((t) => {
+          const code = (t.isin || '').trim() || (t.name.match(/\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b/i)?.[0] || '');
+          return Boolean(code);
+        }).map((t) => ({
+          ...t,
+          isinCode: ((t.isin || '').trim() || t.name.match(/\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b/i)[0]).toUpperCase()
+        }));
+      };
+
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        document.getElementById('theme-ico').textContent = t === 'dark' ? '☀️' : '🌙';
+        document.getElementById('meta-theme-color').setAttribute('content', t === 'dark' ? '#000000' : '#F2F2F7');
+        document.getElementById('meta-apple-status').setAttribute('content', t === 'dark' ? 'black-translucent' : 'default');
+        localStorage.setItem(KEYS.THEME, t);
+      }
+      applyTheme(localStorage.getItem(KEYS.THEME) || 'light');
+      document.getElementById('theme-btn').addEventListener('click', () => {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      document.getElementById('force-refresh-btn').addEventListener('click', () => {
+        window.location.replace(window.location.pathname + '?v=' + Date.now());
+      });
+
+      function switchTab(name) {
+        activeTab = name;
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+        document.querySelectorAll('.tab-page').forEach((p) => p.classList.remove('active'));
+        document.getElementById(`page-${name}`).classList.add('active');
+      }
+      document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      function renderSyncStatus() {
+        const ls = localStorage.getItem(KEYS.LAST_SYNC);
+        document.getElementById('last-sync-txt').textContent = ls ? `Ultimo agg.: ${ls}` : 'Ultimo agg.: mai';
+
+        const pill = document.getElementById('gemini-pill');
+        if (geminiKey && geminiKey.trim().length > 10) {
+          pill.className = 'status-pill ok';
+          pill.textContent = '✓ Gemini AI attiva';
+        } else {
+          pill.className = 'status-pill warn';
+          pill.textContent = '🔑 Configura Gemini';
+        }
+      }
+      document.getElementById('gemini-pill').addEventListener('click', () => switchTab('temi'));
+
+      function renderFilters(elId, activeVal, onSelect) {
+        const el = document.getElementById(elId);
+        el.innerHTML = '';
+
+        const all = document.createElement('button');
+        all.className = `chip ${activeVal === 'ALL' ? 'active' : ''}`;
+        all.textContent = 'Tutti';
+        all.addEventListener('click', () => onSelect('ALL'));
+        el.appendChild(all);
+
+        topics.forEach((t) => {
+          const btn = document.createElement('button');
+          btn.className = `chip ${activeVal === t.id ? 'active' : ''}`;
+          btn.innerHTML = `<span class="dot" style="background:${t.color};"></span><span>${t.icon} ${esc(t.name)}</span>`;
+          btn.addEventListener('click', () => onSelect(activeVal === t.id ? 'ALL' : t.id));
+          el.appendChild(btn);
+        });
+      }
+
+      function formatPubTime(pubDateStr) {
+        if (!pubDateStr) return '';
+        const d = new Date(pubDateStr);
+        if (isNaN(d.getTime())) return '';
+        return `${d.getDate()} ${MONTHS_SHORT[d.getMonth()].toLowerCase()} • ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+      }
+
+      function renderNews() {
+        renderFilters('news-filters', newsFilterTopic, (v) => { newsFilterTopic = v; renderNews(); });
+        document.getElementById('count-news').textContent = newsList.length;
+
+        const filtered = newsFilterTopic === 'ALL' ? newsList : newsList.filter((n) => n.topicId === newsFilterTopic);
+        const box = document.getElementById('news-container');
+
+        if (filtered.length === 0) {
+          box.innerHTML = `
+            <div class="empty-box">
+              <div style="font-size:2rem; margin-bottom:6px;">📡</div>
+              <strong>Nessuna notizia in archivio</strong><br />
+              Premi <strong>Aggiorna Radar</strong> in alto per scaricare i feed RSS/pagine configurate e far analizzare tutto a Gemini.
+            </div>`;
+          return;
+        }
+
+        box.innerHTML = '';
+        filtered.forEach((item) => {
+          const t = getTopic(item.topicId);
+          const card = document.createElement('article');
+          card.className = 'news-card';
+
+          const eventBadge = item.eventDate
+            ? `<button type="button" class="event-badge-btn" data-jump-date="${esc(item.eventDate)}">
+                 <span>📅 Evento rilevato: <strong>${esc(item.eventDate)}</strong> — ${esc(item.eventTitle || '')}</span>
+                 <span>→</span>
+               </button>`
+            : '';
+
+          card.innerHTML = `
+            <div class="card-meta-top">
+              <span class="topic-badge">
+                <span class="dot" style="background:${t.color};"></span>
+                <span>${t.icon} ${esc(t.name)}</span>
+              </span>
+              <span class="meta-text">${esc(item.source || 'Web')}${item.pubFormatted ? ' • ' + esc(item.pubFormatted) : ''}</span>
+            </div>
+            <div class="news-headline">${esc(item.title)}</div>
+            <div class="news-summary">${esc(item.summary || item.snippet || '')}</div>
+            ${eventBadge}
+            <div class="news-footer">
+              <span class="meta-text">${item.aiDone ? '✨ Riassunto Gemini' : '📄 Fonte collegata'}</span>
+              <a class="ext-link" href="${esc(item.link)}" target="_blank" rel="noopener noreferrer">Leggi fonte ↗</a>
+            </div>
+          `;
+
+          const goCal = card.querySelector('[data-jump-date]');
+          if (goCal) {
+            goCal.addEventListener('click', () => {
+              const dt = goCal.dataset.jumpDate;
+              switchTab('calendario');
+              if (/^\d{4}-\d{2}-\d{2}$/.test(dt)) {
+                const [yy, mm] = dt.split('-').map(Number);
+                calViewYear = yy;
+                calViewMonth = mm - 1;
+                openDayPage(dt);
+              }
+            });
+          }
+          box.appendChild(card);
+        });
+      }
+
+      function buildEventCardElement(ev, onAfterDelete) {
+        const t = getTopic(ev.topicId);
+        const [y, m, d] = ev.date.split('-').map(Number);
+
+        const card = document.createElement('div');
+        card.className = 'event-card';
+        card.innerHTML = `
+          <div class="event-top">
+            <div class="cal-box">
+              <div class="cal-month">${MONTHS_SHORT[(m || 1) - 1]}</div>
+              <div class="cal-day">${String(d || 1).padStart(2, '0')}</div>
+              <div class="cal-time">${ev.time ? esc(ev.time) : y}</div>
+            </div>
+            <div class="event-info">
+              <div class="card-meta-top">
+                <span class="topic-badge">
+                  <span class="dot" style="background:${t.color};"></span>
+                  <span>${t.icon} ${esc(t.name)}</span>
+                </span>
+              </div>
+              <div class="event-title">${esc(ev.title)}</div>
+              ${ev.reason ? `<div class="event-reason">${esc(ev.reason)}</div>` : ''}
+              ${ev.sourceUrl ? `<a class="ext-link" href="${esc(ev.sourceUrl)}" target="_blank" rel="noopener noreferrer" style="font-size:0.76rem;">Notizia originale ↗</a>` : ''}
+            </div>
+          </div>
+
+          <div class="notes-wrap">
+            <div class="notes-label">
+              <span>I miei appunti</span>
+              <span class="saved-badge" style="color:var(--ok); opacity:0; transition:opacity 0.25s;">✓ Salvato</span>
+            </div>
+            <textarea class="notes-input" rows="2" placeholder="Scrivi qui le tue note personali...">${esc(ev.notes || '')}</textarea>
+          </div>
+
+          <div class="event-actions">
+            <button type="button" class="ios-btn" style="flex:1;">📅 Aggiungi a Calendario iPhone</button>
+            <button type="button" class="del-icon-btn" title="Elimina evento" aria-label="Elimina">🗑️</button>
+          </div>
+        `;
+
+        const ta = card.querySelector('.notes-input');
+        const sb = card.querySelector('.saved-badge');
+        ta.addEventListener('input', () => {
+          ev.notes = ta.value;
+          saveState();
+          sb.style.opacity = '1';
+          clearTimeout(ta._timer);
+          ta._timer = setTimeout(() => { sb.style.opacity = '0'; }, 1200);
+        });
+
+        card.querySelector('.ios-btn').addEventListener('click', () => exportIcs([ev], `${ev.title}.ics`));
+        card.querySelector('.del-icon-btn').addEventListener('click', () => {
+          eventsList = eventsList.filter((x) => x.id !== ev.id);
+          saveState();
+          renderCalendar();
+          if (onAfterDelete) onAfterDelete();
+        });
+
+        return card;
+      }
+
+      const dayOverlay = document.getElementById('day-page-overlay');
+
+      function openDayPage(dateKey) {
+        activeDayDetailDate = dateKey;
+        const [y, m, d] = dateKey.split('-').map(Number);
+        document.getElementById('day-nav-title').textContent = `${d} ${MONTHS_IT[(m || 1) - 1]} ${y}`;
+        renderDayPageBody();
+        dayOverlay.classList.add('open');
+      }
+
+      function closeDayPage() {
+        activeDayDetailDate = null;
+        dayOverlay.classList.remove('open');
+        renderCalendar();
+      }
+
+      function renderDayPageBody() {
+        if (!activeDayDetailDate) return;
+        const body = document.getElementById('day-page-body');
+        body.innerHTML = '';
+
+        const dayEvents = eventsList
+          .filter((e) => e.date === activeDayDetailDate && (calFilterTopic === 'ALL' || e.topicId === calFilterTopic))
+          .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+
+        if (dayEvents.length === 0) {
+          body.innerHTML = `
+            <div class="empty-box" style="margin-top: 10px;">
+              <div style="font-size:2rem; margin-bottom:6px;">🗓️</div>
+              <strong>Nessuna notizia o evento atteso in questa giornata</strong><br />
+              Puoi comunque aggiungere un tuo appunto o scadenza personale per questo giorno.
+            </div>
+            <button type="button" class="primary-cta" id="day-empty-add-btn">+ Nuovo Appunto / Evento</button>
+          `;
+          body.querySelector('#day-empty-add-btn').addEventListener('click', () => openManualEventModal(activeDayDetailDate));
+          return;
+        }
+
+        const headerRow = document.createElement('div');
+        headerRow.className = 'group-header';
+        headerRow.textContent = `${dayEvents.length} ${dayEvents.length === 1 ? 'notizia / evento atteso' : 'notizie / eventi attesi'}`;
+        body.appendChild(headerRow);
+
+        dayEvents.forEach((ev) => {
+          body.appendChild(buildEventCardElement(ev, () => renderDayPageBody()));
+        });
+      }
+
+      document.getElementById('day-back-btn').addEventListener('click', closeDayPage);
+      document.getElementById('day-add-ev-btn').addEventListener('click', () => openManualEventModal(activeDayDetailDate));
+
+      function renderMonthGrid(filteredAllEvents) {
+        document.getElementById('cal-month-title').textContent = `${MONTHS_IT[calViewMonth]} ${calViewYear}`;
+        const grid = document.getElementById('cal-days-grid');
+        grid.innerHTML = '';
+
+        const monthPrefix = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}`;
+        const eventsByDate = new Map();
+        filteredAllEvents.forEach((ev) => {
+          if (ev.date && ev.date.startsWith(monthPrefix)) {
+            if (!eventsByDate.has(ev.date)) eventsByDate.set(ev.date, []);
+            eventsByDate.get(ev.date).push(ev);
+          }
+        });
+
+        const firstDayJs = new Date(calViewYear, calViewMonth, 1).getDay();
+        const startOffset = (firstDayJs + 6) % 7;
+        const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+        const today = todayIso();
+
+        for (let s = 0; s < startOffset; s++) {
+          const spacer = document.createElement('div');
+          grid.appendChild(spacer);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dateKey = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+          const dayEvents = eventsByDate.get(dateKey) || [];
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.className = 'cal-day-cell';
+          if (dateKey === today) cell.classList.add('today');
+          if (dayEvents.length > 0) cell.classList.add('has-events');
+
+          const badgeHtml = dayEvents.length > 0
+            ? `<span class="cal-count-badge">${dayEvents.length}</span>`
+            : '';
+
+          const dotsHtml = dayEvents.slice(0, 3).map((ev) => {
+            const t = getTopic(ev.topicId);
+            return `<span class="cal-ev-dot" style="background:${t.color};"></span>`;
+          }).join('');
+
+          cell.innerHTML = `
+            ${badgeHtml}
+            <span class="cal-day-num">${d}</span>
+            <span class="cal-dots-row">${dotsHtml}</span>
+          `;
+
+          cell.addEventListener('click', () => openDayPage(dateKey));
+          grid.appendChild(cell);
+        }
+      }
+
+      document.getElementById('cal-prev-btn').addEventListener('click', () => {
+        calViewMonth--;
+        if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+        renderCalendar();
+      });
+
+      document.getElementById('cal-next-btn').addEventListener('click', () => {
+        calViewMonth++;
+        if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+        renderCalendar();
+      });
+
+      document.getElementById('cal-today-btn').addEventListener('click', () => {
+        const now = new Date();
+        calViewYear = now.getFullYear();
+        calViewMonth = now.getMonth();
+        renderCalendar();
+      });
+
+      document.querySelectorAll('#cal-scope-seg .seg-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          calScopeMode = b.dataset.scope;
+          renderCalendar();
+        });
+      });
+
+      function getGroupLabel(dateStr) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const target = new Date(y, m - 1, d);
+        const diffDays = Math.round((target - today) / 86400000);
+        if (diffDays === 0) return 'Oggi';
+        if (diffDays === 1) return 'Domani';
+        if (diffDays > 1 && diffDays <= 6) return 'Questa settimana';
+        if (diffDays >= 7 && diffDays <= 13) return 'Prossima settimana';
+        return `${MONTHS_IT[(m || 1) - 1]} ${y}`;
+      }
+
+      function renderCalendar() {
+        renderFilters('cal-filters', calFilterTopic, (v) => { calFilterTopic = v; renderCalendar(); });
+
+        const today = todayIso();
+        document.getElementById('count-events').textContent = eventsList.filter((e) => e.date >= today).length;
+
+        const topicFiltered = calFilterTopic === 'ALL'
+          ? [...eventsList]
+          : eventsList.filter((e) => e.topicId === calFilterTopic);
+
+        renderMonthGrid(topicFiltered);
+
+        document.querySelectorAll('#cal-scope-seg .seg-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.scope === calScopeMode);
+        });
+
+        const monthPrefix = `${calViewYear}-${String(calViewMonth + 1).padStart(2, '0')}`;
+        const visibleEvents = (calScopeMode === 'month'
+          ? topicFiltered.filter((e) => e.date && e.date.startsWith(monthPrefix))
+          : topicFiltered.filter((e) => e.date >= today)
+        ).sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+
+        const container = document.getElementById('events-container');
+        if (visibleEvents.length === 0) {
+          container.innerHTML = `
+            <div class="empty-box">
+              <div style="font-size:2rem; margin-bottom:6px;">📅</div>
+              <strong>Nessun evento futuro in elenco</strong><br />
+              Premi <strong>Aggiorna Radar</strong> nella scheda Notizie oppure tocca un giorno sul calendario per aggiungere un appunto.
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = '';
+        let currentGroup = '';
+
+        visibleEvents.forEach((ev) => {
+          const grp = getGroupLabel(ev.date);
+          if (grp !== currentGroup) {
+            currentGroup = grp;
+            const hdr = document.createElement('div');
+            hdr.className = 'group-header';
+            hdr.textContent = grp;
+            container.appendChild(hdr);
+          }
+          container.appendChild(buildEventCardElement(ev));
+        });
+      }
+
+      function escIcs(s) {
+        return String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+      }
+
+      function buildVEvent(ev) {
+        const cleanDate = ev.date.replace(/-/g, '');
+        let dtStart, dtEnd;
+        if (ev.time && /^\d{2}:\d{2}$/.test(ev.time)) {
+          const [hh, mm] = ev.time.split(':').map(Number);
+          const endH = String((hh + 1) % 24).padStart(2, '0');
+          dtStart = `DTSTART:${cleanDate}T${String(hh).padStart(2,'0')}${String(mm).padStart(2,'0')}00`;
+          dtEnd = `DTEND:${cleanDate}T${endH}${String(mm).padStart(2,'0')}00`;
+        } else {
+          const [y, m, d] = ev.date.split('-').map(Number);
+          const next = new Date(y, m - 1, d + 1);
+          const nextStr = `${next.getFullYear()}${String(next.getMonth() + 1).padStart(2,'0')}${String(next.getDate()).padStart(2,'0')}`;
+          dtStart = `DTSTART;VALUE=DATE:${cleanDate}`;
+          dtEnd = `DTEND;VALUE=DATE:${nextStr}`;
+        }
+
+        const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+        const desc = [
+          ev.reason || '',
+          ev.notes ? `Appunti personali: ${ev.notes}` : '',
+          ev.sourceUrl ? `Articolo: ${ev.sourceUrl}` : ''
+        ].filter(Boolean).join('\n\n');
+
+        return [
+          'BEGIN:VEVENT',
+          `UID:${ev.id}@radar-news-eventi`,
+          `DTSTAMP:${stamp}`,
+          dtStart,
+          dtEnd,
+          `SUMMARY:${escIcs(ev.title)}`,
+          `DESCRIPTION:${escIcs(desc)}`,
+          ev.sourceUrl ? `URL:${ev.sourceUrl}` : '',
+          'END:VEVENT'
+        ].filter(Boolean).join('\r\n');
+      }
+
+      function exportIcs(evs, filename) {
+        if (!evs.length) { alert('Nessun evento futuro da esportare.'); return; }
+        const ics = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Radar News & Eventi//IT',
+          'CALSCALE:GREGORIAN',
+          ...evs.map(buildVEvent),
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename.toLowerCase().replace(/[^a-z0-9.]+/g, '-');
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+      }
+
+      document.getElementById('export-all-ics-btn').addEventListener('click', () => {
+        const today = todayIso();
+        let list = eventsList.filter((e) => e.date >= today);
+        if (calFilterTopic !== 'ALL') list = list.filter((e) => e.topicId === calFilterTopic);
+        exportIcs(list, `radar-eventi-${today}.ics`);
+      });
+
+      function extractHost(u) {
+        try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return 'Web'; }
+      }
+
+      function parseXmlFeed(xmlText, limit) {
+        const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+        if (doc.querySelector('parsererror')) return [];
+        const feedTitle = doc.querySelector('channel > title, feed > title')?.textContent?.trim() || '';
+        const nodes = Array.from(doc.querySelectorAll('item, entry')).slice(0, limit);
+        return nodes.map((n) => {
+          const title = stripHtml(n.querySelector('title')?.textContent || '');
+          const linkEl = n.querySelector('link');
+          const link = linkEl?.getAttribute('href') || linkEl?.textContent?.trim() || '';
+          const pubDate = n.querySelector('pubDate, published, updated')?.textContent?.trim() || '';
+          const rawDesc = n.querySelector('description, summary, content')?.textContent || '';
+          const source = n.querySelector('source')?.textContent?.trim() || feedTitle || extractHost(link);
+          return { title, link, pubDate, snippet: stripHtml(rawDesc).slice(0, 450), source };
+        }).filter((x) => x.title && x.link);
+      }
+
+      function parseHtmlPage(htmlText, pageUrl) {
+        const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+        const title = (doc.querySelector('meta[property="og:title"]')?.content || doc.title || extractHost(pageUrl)).trim();
+        const metaDesc = doc.querySelector('meta[name="description"], meta[property="og:description"]')?.content || '';
+
+        const clone = doc.body ? doc.body.cloneNode(true) : null;
+        let bodyTxt = '';
+        if (clone) {
+          clone.querySelectorAll('script, style, noscript, svg, nav, footer, iframe').forEach((el) => el.remove());
+          bodyTxt = (clone.textContent || '').replace(/\s+/g, ' ').trim();
+        }
+
+        const combined = `${metaDesc} ${bodyTxt}`.replace(/\s+/g, ' ').trim();
+        if (combined.length < 100 || /just a moment|access denied|enable javascript|captcha/i.test(combined.slice(0, 220))) {
+          return [];
+        }
+
+        return [{
+          title: title.slice(0, 140),
+          link: pageUrl,
+          pubDate: new Date().toISOString(),
+          snippet: combined.slice(0, 950),
+          source: extractHost(pageUrl)
+        }];
+      }
+
+      async function fetchWithTimeout(url, ms = 7500) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), ms);
+        try {
+          return await fetch(url, { signal: ctrl.signal });
+        } finally {
+          clearTimeout(tid);
+        }
+      }
+
+      async function fetchSourceUrl(url, limit = 3) {
+        const looksLikeRss = /rss|feed|\.xml|atom/i.test(url);
+
+        if (looksLikeRss) {
+          try {
+            const r = await fetchWithTimeout(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(url)}`);
+            if (r.ok) {
+              const j = await r.json();
+              if (j.status === 'ok' && Array.isArray(j.items) && j.items.length) {
+                return {
+                  url,
+                  ok: true,
+                  items: j.items.slice(0, limit).map((it) => ({
+                    title: stripHtml(it.title),
+                    link: it.link,
+                    pubDate: it.pubDate || '',
+                    snippet: stripHtml(it.description || it.content || '').slice(0, 450),
+                    source: j.feed?.title || extractHost(it.link)
+                  }))
+                };
+              }
+            }
+          } catch (e) {}
+        }
+
+        const proxies = [
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+          `https://corsproxy.io/?url=${encodeURIComponent(url)}`
+        ];
+
+        for (const pUrl of proxies) {
+          try {
+            const res = await fetchWithTimeout(pUrl);
+            if (!res.ok) continue;
+            const text = await res.text();
+            if (!text) continue;
+            if (text.includes('<rss') || text.includes('<feed') || text.includes('<channel>')) {
+              const xmlItems = parseXmlFeed(text, limit);
+              if (xmlItems.length) return { url, ok: true, items: xmlItems };
+            } else {
+              const htmlItems = parseHtmlPage(text, url);
+              if (htmlItems.length) return { url, ok: true, items: htmlItems };
+            }
+          } catch (e) {}
+        }
+        return { url, ok: false, items: [] };
+      }
+
+      async function callGeminiStructured(prompt, responseSchema) {
+        const key = geminiKey.trim();
+        if (!key) throw new Error('Inserisci prima la tua API Key Gemini nella scheda "Temi & Fonti".');
+
+        const models = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
+        let lastErr = '';
+
+        for (const model of models) {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                responseSchema,
+                temperature: 0.2
+              }
+            })
+          });
+
+          if (res.ok) {
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+            document.getElementById('gemini-model-tag').textContent = model;
+            return JSON.parse(rawText);
+          }
+
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            throw new Error(`Chiave Gemini non valida o errore richiesta (${res.status}). Verifica in "Temi & Fonti".`);
+          }
+          lastErr = `${model} (${res.status})`;
+        }
+        throw new Error(`Impossibile contattare Gemini: ${lastErr}`);
+      }
+
+      async function analyzeBatchWithGemini(batch) {
+        const today = todayIso();
+        const prompt = `Oggi è ${today}. Sei un analista finanziario ed editoriale in italiano.
+Analizza questi ${batch.length} contenuti (articoli RSS o pagine informative finanziarie/banche centrali).
+Per ogni elemento:
+- relevant: true se pertinente al tema o utile per mercati/ETF/interessi dell'utente, false se pagina vuota o non rilevante.
+- summary_it: riassunto conciso di massimo 2 righe in italiano chiaro.
+- has_event: true SOLO se il testo cita un evento futuro specifico (riunione BCE/Fed/FOMC, stacco dividendi, scadenza fiscale, torneo, uscita prodotto, ecc.) con data >= ${today} certa o stimabile; altrimenti false.
+- event_title, event_date (YYYY-MM-DD), event_time (HH:MM oppure null), event_reason (1 frase sul perché è interessante).
+
+Contenuti:
+${batch.map((a, idx) => `[${idx}] Tema: ${a.topicName} | Fonte: ${a.source} | Pubblicato: ${a.pubDate}
+Titolo: ${a.title}
+Testo: ${a.snippet}`).join('\n\n')}`;
+
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            articles: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  index: { type: 'INTEGER' },
+                  relevant: { type: 'BOOLEAN' },
+                  summary_it: { type: 'STRING' },
+                  has_event: { type: 'BOOLEAN' },
+                  event_title: { type: 'STRING', nullable: true },
+                  event_date: { type: 'STRING', nullable: true },
+                  event_time: { type: 'STRING', nullable: true },
+                  event_reason: { type: 'STRING', nullable: true }
+                },
+                required: ['index', 'relevant', 'summary_it', 'has_event']
+              }
+            }
+          },
+          required: ['articles']
+        };
+
+        return callGeminiStructured(prompt, schema);
+      }
+
+      document.getElementById('refresh-radar-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('refresh-radar-btn');
+        const ico = document.getElementById('refresh-ico');
+        const lbl = document.getElementById('refresh-lbl');
+
+        if (!topics.length) { alert('Aggiungi almeno un tema in "Temi & Fonti".'); return; }
+
+        btn.disabled = true;
+        ico.classList.add('spin');
+
+        try {
+          const collected = [];
+          for (let i = 0; i < topics.length; i++) {
+            const t = topics[i];
+            if (!t.feeds || !t.feeds.length) continue;
+            lbl.textContent = `Leggo ${t.icon} ${t.name} (${i + 1}/${topics.length})...`;
+            const perFeed = await Promise.allSettled(t.feeds.map((u) => fetchSourceUrl(u, 2)));
+
+            const okUrls = [];
+            const failUrls = [];
+            const rawItems = [];
+
+            perFeed.forEach((r, idx) => {
+              const targetUrl = t.feeds[idx];
+              if (r.status === 'fulfilled' && r.value.ok) {
+                okUrls.push(targetUrl);
+                rawItems.push(...r.value.items);
+              } else {
+                failUrls.push(targetUrl);
+              }
+            });
+
+            sourceStatsMap[t.id] = {
+              total: t.feeds.length,
+              okCount: okUrls.length,
+              okUrls,
+              failUrls
+            };
+
+            rawItems.slice(0, 6).forEach((art) => {
+              collected.push({
+                ...art,
+                topicId: t.id,
+                topicName: t.name,
+                pubFormatted: formatPubTime(art.pubDate)
+              });
+            });
+          }
+
+          if (!collected.length) {
+            saveState();
+            renderForecasts();
+            throw new Error('Nessun contenuto recuperato dalle fonti. Riprova tra poco o aggiungi un feed Google News.');
+          }
+
+          const existingMap = new Map(newsList.map((n) => [n.link, n]));
+          const toAnalyze = [];
+          const reused = [];
+
+          collected.forEach((art) => {
+            const prev = existingMap.get(art.link);
+            if (prev && prev.aiDone && !art.link.endsWith('.html') && !art.link.endsWith('.htm')) {
+              reused.push(prev);
+            } else {
+              toAnalyze.push(art);
+            }
+          });
+
+          const hasKey = geminiKey.trim().length > 10;
+          const processed = [];
+
+          if (hasKey && toAnalyze.length) {
+            const batchSize = 7;
+            for (let i = 0; i < toAnalyze.length; i += batchSize) {
+              const batch = toAnalyze.slice(i, i + batchSize);
+              lbl.textContent = `Analisi Gemini AI (${Math.min(i + batchSize, toAnalyze.length)}/${toAnalyze.length})...`;
+              const ai = await analyzeBatchWithGemini(batch);
+              const aiMap = new Map((ai?.articles || []).map((x) => [x.index, x]));
+
+              batch.forEach((art, idx) => {
+                const res = aiMap.get(idx);
+                if (res && res.relevant === false) return;
+
+                let evDate = '';
+                let evTitle = '';
+                if (res && res.has_event && res.event_title && /^\d{4}-\d{2}-\d{2}$/.test(res.event_date || '') && res.event_date >= todayIso()) {
+                  evDate = res.event_date;
+                  evTitle = res.event_title;
+
+                  const dup = eventsList.some((e) => e.date === evDate && e.title.toLowerCase() === evTitle.toLowerCase());
+                  if (!dup) {
+                    eventsList.push({
+                      id: 'ev-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                      title: evTitle,
+                      date: evDate,
+                      time: res.event_time && res.event_time !== 'null' ? res.event_time : '',
+                      reason: res.event_reason || res.summary_it || '',
+                      topicId: art.topicId,
+                      sourceUrl: art.link,
+                      notes: ''
+                    });
+                  }
+                }
+
+                processed.push({
+                  id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                  ...art,
+                  summary: res?.summary_it || art.snippet.slice(0, 220),
+                  aiDone: Boolean(res?.summary_it),
+                  eventDate: evDate,
+                  eventTitle: evTitle
+                });
+              });
+            }
+          } else {
+            toAnalyze.forEach((art) => {
+              processed.push({
+                id: 'n-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                ...art,
+                summary: art.snippet ? art.snippet.slice(0, 220) + '…' : 'Apri la fonte per i dettagli.',
+                aiDone: false,
+                eventDate: '',
+                eventTitle: ''
+              });
+            });
+          }
+
+          const seen = new Set();
+          newsList = [...processed, ...reused, ...newsList].filter((it) => {
+            if (!it.link || seen.has(it.link)) return false;
+            seen.add(it.link);
+            return true;
+          }).slice(0, 70);
+
+          const now = new Date();
+          localStorage.setItem(KEYS.LAST_SYNC, `${now.getDate()} ${MONTHS_SHORT[now.getMonth()].toLowerCase()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`);
+
+          saveState();
+          renderAll();
+
+          if (!hasKey) {
+            alert('Fonti scaricate! Inserisci la tua API Key Gemini nella scheda "Temi & Fonti" per riassunti AI, eventi automatici e previsioni ETF.');
+          }
+        } catch (err) {
+          alert(err.message || 'Errore durante l’aggiornamento.');
+        } finally {
+          btn.disabled = false;
+          ico.classList.remove('spin');
+          lbl.textContent = 'Aggiorna Radar';
+        }
+      });
+
+      async function generateIsinForecast(isinTopic, extraUserNote) {
+        const isin = isinTopic.isinCode;
+        const today = todayIso();
+
+        const relevantNews = newsList
+          .filter((n) => n.topicId === isinTopic.id || /econom|finanz|etf|tass|bce|fed|inflaz|obblig/i.test(n.topicId + ' ' + n.title + ' ' + (n.summary || '')))
+          .slice(0, 18);
+
+        const upcomingEvents = eventsList
+          .filter((e) => e.date >= today)
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .slice(0, 10);
+
+        const currentPrice = pricesMap[isin] || '';
+
+        const prompt = `Oggi è ${today}. Sei un analista quantitativo/macroeconomico indipendente.
+Devi produrre una proiezione ragionata di scenario a 1 anno, 3 anni e 5 anni per l'ETF con ISIN ${isin} (Tema: "${isinTopic.name}").
+${currentPrice ? `Prezzo attuale indicato dall'utente: €${currentPrice}.` : ''}
+${extraUserNote ? `\nINDICAZIONI / DOMANDA EXTRA DELL'UTENTE (tieni conto prioritario di questo contesto):\n${extraUserNote}\n` : ''}
+Usa le informazioni in nostro possesso qui sotto (notizie recenti, fonti banche centrali BCE/Fed ed eventi futuri in calendario) più la tua conoscenza strutturale della composizione dell'ETF (${isin}):
+
+NOTIZIE E FONTI RACCOLTE (${relevantNews.length}):
+${relevantNews.length ? relevantNews.map((n) => `- [${n.source}] ${n.title}: ${n.summary || n.snippet?.slice(0, 220)}`).join('\n') : '- Nessuna notizia ancora scaricata dall’utente (basati sulle caratteristiche strutturali note dell’ISIN e contesto macro).'}
+
+EVENTI FUTURI IN CALENDARIO (${upcomingEvents.length}):
+${upcomingEvents.length ? upcomingEvents.map((e) => `- ${e.date}: ${e.title} (${e.reason || ''})`).join('\n') : '- Nessun evento specifico in calendario.'}
+
+Restituisci variazioni PERCENTUALI CUMULATE realistiche rispetto a oggi (0%) per scenari Bear (cauto), Base (centrale) e Bull (ottimistico) ai checkpoint: 6 mesi (m6), 1 anno (y1), 2 anni (y2), 3 anni (y3), 4 anni (y4), 5 anni (y5).
+Se nei testi hai trovato il prezzo reale attuale in EUR di ${isin}, riportalo in detected_price_eur (altrimenti null).
+Scrivi tutto in ITALIANO chiaro.`;
+
+        const schema = {
+          type: 'OBJECT',
+          properties: {
+            etf_name: { type: 'STRING' },
+            asset_class: { type: 'STRING' },
+            detected_price_eur: { type: 'NUMBER', nullable: true },
+            sentiment: { type: 'STRING' },
+            points_pct: {
+              type: 'OBJECT',
+              properties: {
+                m6_bear: { type: 'NUMBER' }, m6_base: { type: 'NUMBER' }, m6_bull: { type: 'NUMBER' },
+                y1_bear: { type: 'NUMBER' }, y1_base: { type: 'NUMBER' }, y1_bull: { type: 'NUMBER' },
+                y2_bear: { type: 'NUMBER' }, y2_base: { type: 'NUMBER' }, y2_bull: { type: 'NUMBER' },
+                y3_bear: { type: 'NUMBER' }, y3_base: { type: 'NUMBER' }, y3_bull: { type: 'NUMBER' },
+                y4_bear: { type: 'NUMBER' }, y4_base: { type: 'NUMBER' }, y4_bull: { type: 'NUMBER' },
+                y5_bear: { type: 'NUMBER' }, y5_base: { type: 'NUMBER' }, y5_bull: { type: 'NUMBER' }
+              },
+              required: [
+                'm6_bear','m6_base','m6_bull','y1_bear','y1_base','y1_bull',
+                'y2_bear','y2_base','y2_bull','y3_bear','y3_base','y3_bull',
+                'y4_bear','y4_base','y4_bull','y5_bear','y5_base','y5_bull'
+              ]
+            },
+            summary_1y: { type: 'STRING' },
+            summary_3y: { type: 'STRING' },
+            summary_5y: { type: 'STRING' },
+            key_drivers: { type: 'ARRAY', items: { type: 'STRING' } },
+            risks: { type: 'ARRAY', items: { type: 'STRING' } }
+          },
+          required: ['etf_name','asset_class','sentiment','points_pct','summary_1y','summary_3y','summary_5y','key_drivers','risks']
+        };
+
+        const result = await callGeminiStructured(prompt, schema);
+        if (result.detected_price_eur && !pricesMap[isin]) {
+          pricesMap[isin] = Number(result.detected_price_eur);
+        }
+        forecastsMap[isin] = {
+          ...result,
+          generatedAt: new Date().toLocaleString('it-IT', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' }),
+          newsCountUsed: relevantNews.length,
+          eventsCountUsed: upcomingEvents.length
+        };
+        saveState();
+      }
+
+      function buildSmoothPath(pts) {
+        if (pts.length < 2) return '';
+        let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p0 = pts[i === 0 ? i : i - 1];
+          const p1 = pts[i];
+          const p2 = pts[i + 1];
+          const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+          const cp1x = p1.x + (p2.x - p0.x) / 6;
+          const cp1y = p1.y + (p2.y - p0.y) / 6;
+          const cp2x = p2.x - (p3.x - p1.x) / 6;
+          const cp2y = p2.y - (p3.y - p1.y) / 6;
+          d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        }
+        return d;
+      }
+
+      function getHorizonSeries(fc, horizon, basePrice) {
+        const p = fc.points_pct;
+        let steps;
+        if (horizon === '1Y') {
+          steps = [
+            { label: 'Oggi', bear: 0, base: 0, bull: 0 },
+            { label: '3M', bear: p.m6_bear * 0.5, base: p.m6_base * 0.5, bull: p.m6_bull * 0.5 },
+            { label: '6M', bear: p.m6_bear, base: p.m6_base, bull: p.m6_bull },
+            { label: '9M', bear: (p.m6_bear + p.y1_bear) / 2, base: (p.m6_base + p.y1_base) / 2, bull: (p.m6_bull + p.y1_bull) / 2 },
+            { label: '1 Anno', bear: p.y1_bear, base: p.y1_base, bull: p.y1_bull }
+          ];
+        } else if (horizon === '3Y') {
+          steps = [
+            { label: 'Oggi', bear: 0, base: 0, bull: 0 },
+            { label: '6M', bear: p.m6_bear, base: p.m6_base, bull: p.m6_bull },
+            { label: '1A', bear: p.y1_bear, base: p.y1_base, bull: p.y1_bull },
+            { label: '2A', bear: p.y2_bear, base: p.y2_base, bull: p.y2_bull },
+            { label: '3 Anni', bear: p.y3_bear, base: p.y3_base, bull: p.y3_bull }
+          ];
+        } else {
+          steps = [
+            { label: 'Oggi', bear: 0, base: 0, bull: 0 },
+            { label: '1A', bear: p.y1_bear, base: p.y1_base, bull: p.y1_bull },
+            { label: '2A', bear: p.y2_bear, base: p.y2_base, bull: p.y2_bull },
+            { label: '3A', bear: p.y3_bear, base: p.y3_base, bull: p.y3_bull },
+            { label: '4A', bear: p.y4_bear, base: p.y4_base, bull: p.y4_bull },
+            { label: '5 Anni', bear: p.y5_bear, base: p.y5_base, bull: p.y5_bull }
+          ];
+        }
+
+        return steps.map((s) => ({
+          label: s.label,
+          bearPct: s.bear,
+          basePct: s.base,
+          bullPct: s.bull,
+          bearVal: basePrice * (1 + s.bear / 100),
+          baseVal: basePrice * (1 + s.base / 100),
+          bullVal: basePrice * (1 + s.bull / 100)
+        }));
+      }
+
+      function renderForecasts() {
+        const isinTopics = getIsinTopics();
+        const bar = document.getElementById('isin-selector-bar');
+        const container = document.getElementById('forecast-content');
+
+        bar.innerHTML = '';
+        if (!isinTopics.length) {
+          container.innerHTML = `
+            <div class="empty-box">
+              <div style="font-size:2rem; margin-bottom:6px;">📈</div>
+              <strong>Nessun codice ISIN configurato</strong><br />
+              Vai in <strong>🎯 Temi &amp; Fonti</strong> e aggiungi un tema inserendo il codice <strong>ISIN</strong> dell'ETF per vedere qui i grafici predittivi.
+            </div>`;
+          return;
+        }
+
+        if (!isinTopics.some((t) => t.isinCode === selectedIsin)) {
+          selectedIsin = isinTopics[0].isinCode;
+        }
+
+        isinTopics.forEach((t) => {
+          const btn = document.createElement('button');
+          btn.className = `chip ${t.isinCode === selectedIsin ? 'active' : ''}`;
+          btn.innerHTML = `<span class="dot" style="background:${t.color};"></span><span>${t.icon} ${esc(t.isinCode)}</span>`;
+          btn.addEventListener('click', () => {
+            selectedIsin = t.isinCode;
+            selectedPointIdx = null;
+            sourcesDetailsOpen = false;
+            renderForecasts();
+          });
+          bar.appendChild(btn);
+        });
+
+        const curTopic = isinTopics.find((t) => t.isinCode === selectedIsin);
+        const fc = forecastsMap[selectedIsin];
+        const basePrice = Number(pricesMap[selectedIsin]) > 0 ? Number(pricesMap[selectedIsin]) : 100;
+        const stats = sourceStatsMap[curTopic.id];
+        const savedPrompt = customPromptsMap[selectedIsin] || '';
+
+        container.innerHTML = '';
+
+        const topCard = document.createElement('div');
+        topCard.className = 'card isin-header-card';
+
+        let sentClass = 'neu';
+        if (fc?.sentiment && /positiv|rialz|bull/i.test(fc.sentiment)) sentClass = 'pos';
+        if (fc?.sentiment && /caut|negat|bear/i.test(fc.sentiment)) sentClass = 'cau';
+
+        const statsLabel = stats
+          ? `📡 Fonti lette nell'ultimo agg.: ${stats.okCount} su ${stats.total}`
+          : `📡 ${curTopic.feeds?.length || 0} fonti collegate (premi Aggiorna Radar)`;
+
+        const statsDetailRows = stats ? [
+          ...(stats.okUrls || []).map((u) => `<div style="color:var(--ok); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">✓ ${esc(extractHost(u))} — ${esc(u)}</div>`),
+          ...(stats.failUrls || []).map((u) => `<div style="color:var(--warn); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">⚠️ ${esc(extractHost(u))} (bloccato dal sito/JS)</div>`)
+        ].join('') : '';
+
+        topCard.innerHTML = `
+          <div class="isin-top-row">
+            <div>
+              <span class="isin-code-badge">${esc(curTopic.isinCode)}</span>
+              <div style="font-size:1.02rem; font-weight:800; margin-top:5px;">
+                ${esc(fc?.etf_name || curTopic.name)}
+              </div>
+              <div class="meta-text" style="margin-top:2px;">
+                ${esc(fc?.asset_class || 'ETF monitorato • Genera una previsione AI qui sotto')}
+              </div>
+            </div>
+            ${fc ? `<span class="sentiment-pill ${sentClass}">${esc(fc.sentiment)}</span>` : ''}
+          </div>
+
+          <button type="button" class="sources-status-pill" id="toggle-sources-btn">
+            <span>${statsLabel}</span>
+            <span>${stats ? (sourcesDetailsOpen ? '▲' : '▼') : ''}</span>
+          </button>
+          <div class="sources-detail-box ${sourcesDetailsOpen && stats ? 'open' : ''}" id="sources-detail-box">
+            ${statsDetailRows}
+          </div>
+
+          <div class="price-edit-row">
+            <span style="font-size:0.8rem; font-weight:600; color:var(--text-sec);">Prezzo attuale (€)</span>
+            <input type="number" inputmode="decimal" step="0.01" min="0.01" id="isin-price-input" class="price-input-inline" value="${basePrice.toFixed(2)}" />
+          </div>
+
+          <div>
+            <label class="form-label" for="isin-extra-prompt" style="margin-bottom:4px;">Nota o domanda extra per Gemini (facoltativa)</label>
+            <textarea id="isin-extra-prompt" class="input" rows="2" style="font-size:0.82rem; resize:none;" placeholder="Es. Tassi BCE al 2,15% — valuta impatto su un PAC a 5 anni (lascia vuoto per analisi automatica)">${esc(savedPrompt)}</textarea>
+          </div>
+
+          <button type="button" class="primary-cta" id="gen-forecast-btn">
+            <span id="fc-ico">✨</span>
+            <span id="fc-lbl">${fc ? 'Rigenera Previsione AI' : 'Genera Previsione AI (Gemini)'}</span>
+          </button>
+          ${fc ? `<div class="meta-text" style="text-align:center;">Generata il ${esc(fc.generatedAt)} su ${fc.newsCountUsed || 0} notizie e ${fc.eventsCountUsed || 0} eventi</div>` : ''}
+        `;
+        container.appendChild(topCard);
+
+        if (stats) {
+          topCard.querySelector('#toggle-sources-btn').addEventListener('click', () => {
+            sourcesDetailsOpen = !sourcesDetailsOpen;
+            topCard.querySelector('#sources-detail-box').classList.toggle('open', sourcesDetailsOpen);
+            topCard.querySelector('#toggle-sources-btn span:last-child').textContent = sourcesDetailsOpen ? '▲' : '▼';
+          });
+        }
+
+        topCard.querySelector('#isin-price-input').addEventListener('change', (e) => {
+          const val = parseFloat(e.target.value);
+          if (!isNaN(val) && val > 0) {
+            pricesMap[selectedIsin] = val;
+            saveState();
+            renderForecasts();
+          }
+        });
+
+        const promptArea = topCard.querySelector('#isin-extra-prompt');
+        promptArea.addEventListener('input', () => {
+          customPromptsMap[selectedIsin] = promptArea.value;
+          saveState();
+        });
+
+        topCard.querySelector('#gen-forecast-btn').addEventListener('click', async () => {
+          const b = topCard.querySelector('#gen-forecast-btn');
+          const ico = topCard.querySelector('#fc-ico');
+          const lbl = topCard.querySelector('#fc-lbl');
+          b.disabled = true;
+          ico.classList.add('spin');
+          ico.textContent = '↻';
+          lbl.textContent = 'Elaboro notizie, BCE/Fed & curva ETF...';
+          try {
+            await generateIsinForecast(curTopic, promptArea.value.trim());
+            selectedPointIdx = null;
+            renderForecasts();
+          } catch (err) {
+            alert(err.message || 'Errore nella generazione della previsione.');
+            b.disabled = false;
+            ico.classList.remove('spin');
+            ico.textContent = '✨';
+            lbl.textContent = fc ? 'Rigenera Previsione AI' : 'Genera Previsione AI (Gemini)';
+          }
+        });
+
+        if (!fc) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-box';
+          empty.innerHTML = `
+            <div style="font-size:1.8rem; margin-bottom:6px;">📊</div>
+            <strong>Pronto per la proiezione</strong><br />
+            1. Premi <strong>Aggiorna Radar</strong> in <em>Notizie</em> per scaricare articoli e dati freschi.<br />
+            2. Torna qui e premi <strong>Genera Previsione AI</strong> per ottenere la curva a 1 / 3 / 5 anni.
+          `;
+          container.appendChild(empty);
+          return;
+        }
+
+        const series = getHorizonSeries(fc, selectedHorizon, basePrice);
+        if (selectedPointIdx === null || selectedPointIdx >= series.length) {
+          selectedPointIdx = series.length - 1;
+        }
+        const activePt = series[selectedPointIdx];
+
+        const chartCard = document.createElement('div');
+        chartCard.className = 'card chart-box';
+
+        const horizonText = selectedHorizon === '1Y' ? fc.summary_1y : selectedHorizon === '3Y' ? fc.summary_3y : fc.summary_5y;
+
+        chartCard.innerHTML = `
+          <div class="horizon-tabs">
+            <button type="button" class="horizon-btn ${selectedHorizon === '1Y' ? 'active' : ''}" data-hz="1Y">1 Anno</button>
+            <button type="button" class="horizon-btn ${selectedHorizon === '3Y' ? 'active' : ''}" data-hz="3Y">3 Anni</button>
+            <button type="button" class="horizon-btn ${selectedHorizon === '5Y' ? 'active' : ''}" data-hz="5Y">5 Anni</button>
+          </div>
+
+          <div class="readout-strip">
+            <div class="readout-cell">
+              <div class="rc-lbl">Cauto (${esc(activePt.label)})</div>
+              <div class="rc-val" style="color:var(--bear);">€${activePt.bearVal.toFixed(2)}</div>
+              <div class="rc-pct" style="color:var(--bear);">${activePt.bearPct >= 0 ? '+' : ''}${activePt.bearPct.toFixed(1)}%</div>
+            </div>
+            <div class="readout-cell" style="border-color:var(--accent);">
+              <div class="rc-lbl">Base (${esc(activePt.label)})</div>
+              <div class="rc-val" style="color:var(--accent);">€${activePt.baseVal.toFixed(2)}</div>
+              <div class="rc-pct" style="color:var(--accent);">${activePt.basePct >= 0 ? '+' : ''}${activePt.basePct.toFixed(1)}%</div>
+            </div>
+            <div class="readout-cell">
+              <div class="rc-lbl">Ottimistico</div>
+              <div class="rc-val" style="color:var(--bull);">€${activePt.bullVal.toFixed(2)}</div>
+              <div class="rc-pct" style="color:var(--bull);">${activePt.bullPct >= 0 ? '+' : ''}${activePt.bullPct.toFixed(1)}%</div>
+            </div>
+          </div>
+
+          <svg class="forecast-svg" viewBox="0 0 340 190" id="forecast-svg"></svg>
+
+          <div class="chart-legend">
+            <span class="legend-item"><span class="legend-line" style="background:var(--accent);"></span>Base</span>
+            <span class="legend-item"><span class="legend-line" style="border-top:3px dashed var(--bull); height:0;"></span>Ottimistico</span>
+            <span class="legend-item"><span class="legend-line" style="border-top:3px dotted var(--bear); height:0;"></span>Cauto</span>
+          </div>
+
+          <div style="font-size:0.84rem; line-height:1.48; color:var(--text-sec); padding-top:4px; border-top:1px solid var(--border);">
+            <strong style="color:var(--text);">Analisi orizzonte ${selectedHorizon === '1Y' ? '1 anno' : selectedHorizon === '3Y' ? '3 anni' : '5 anni'}:</strong> ${esc(horizonText)}
+          </div>
+        `;
+        container.appendChild(chartCard);
+
+        chartCard.querySelectorAll('.horizon-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            selectedHorizon = b.dataset.hz;
+            selectedPointIdx = null;
+            renderForecasts();
+          });
+        });
+
+        const svg = chartCard.querySelector('#forecast-svg');
+        const padL = 42, padR = 16, padT = 16, padB = 26;
+        const W = 340 - padL - padR;
+        const H = 190 - padT - padB;
+
+        const allVals = series.flatMap((s) => [s.bearVal, s.baseVal, s.bullVal]);
+        let minV = Math.min(...allVals);
+        let maxV = Math.max(...allVals);
+        const span = Math.max(maxV - minV, basePrice * 0.08);
+        minV -= span * 0.14;
+        maxV += span * 0.14;
+
+        const xFor = (i) => padL + (i / (series.length - 1)) * W;
+        const yFor = (v) => padT + (1 - (v - minV) / (maxV - minV)) * H;
+
+        for (let g = 0; g <= 3; g++) {
+          const val = minV + ((maxV - minV) * g) / 3;
+          const y = yFor(val);
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', padL); line.setAttribute('x2', 340 - padR);
+          line.setAttribute('y1', y); line.setAttribute('y2', y);
+          line.classList.add('chart-grid-line');
+          svg.appendChild(line);
+
+          const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          lbl.setAttribute('x', padL - 5); lbl.setAttribute('y', y + 3);
+          lbl.setAttribute('text-anchor', 'end');
+          lbl.classList.add('chart-axis-txt');
+          lbl.textContent = `€${val.toFixed(val >= 100 ? 0 : 1)}`;
+          svg.appendChild(lbl);
+        }
+
+        const bearPts = series.map((s, i) => ({ x: xFor(i), y: yFor(s.bearVal) }));
+        const basePts = series.map((s, i) => ({ x: xFor(i), y: yFor(s.baseVal) }));
+        const bullPts = series.map((s, i) => ({ x: xFor(i), y: yFor(s.bullVal) }));
+
+        const areaPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const bullD = buildSmoothPath(bullPts);
+        const revBear = [...bearPts].reverse();
+        let areaD = bullD + ` L ${revBear[0].x.toFixed(1)} ${revBear[0].y.toFixed(1)}`;
+        for (let i = 1; i < revBear.length; i++) {
+          areaD += ` L ${revBear[i].x.toFixed(1)} ${revBear[i].y.toFixed(1)}`;
+        }
+        areaD += ' Z';
+        areaPath.setAttribute('d', areaD);
+        areaPath.setAttribute('fill', 'var(--accent-soft)');
+        svg.appendChild(areaPath);
+
+        const bearPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        bearPath.setAttribute('d', buildSmoothPath(bearPts));
+        bearPath.setAttribute('fill', 'none');
+        bearPath.setAttribute('stroke', 'var(--bear)');
+        bearPath.setAttribute('stroke-width', '2.2');
+        bearPath.setAttribute('stroke-dasharray', '3 4');
+        svg.appendChild(bearPath);
+
+        const bullPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        bullPath.setAttribute('d', bullD);
+        bullPath.setAttribute('fill', 'none');
+        bullPath.setAttribute('stroke', 'var(--bull)');
+        bullPath.setAttribute('stroke-width', '2.2');
+        bullPath.setAttribute('stroke-dasharray', '7 4');
+        svg.appendChild(bullPath);
+
+        const basePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        basePath.setAttribute('d', buildSmoothPath(basePts));
+        basePath.setAttribute('fill', 'none');
+        basePath.setAttribute('stroke', 'var(--accent)');
+        basePath.setAttribute('stroke-width', '3');
+        svg.appendChild(basePath);
+
+        const guide = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        guide.setAttribute('x1', basePts[selectedPointIdx].x);
+        guide.setAttribute('x2', basePts[selectedPointIdx].x);
+        guide.setAttribute('y1', padT);
+        guide.setAttribute('y2', 190 - padB);
+        guide.setAttribute('stroke', 'var(--border-strong)');
+        guide.setAttribute('stroke-width', '1');
+        svg.appendChild(guide);
+
+        series.forEach((s, i) => {
+          const x = basePts[i].x;
+          const xl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          xl.setAttribute('x', x);
+          xl.setAttribute('y', 190 - 6);
+          xl.setAttribute('text-anchor', 'middle');
+          xl.classList.add('chart-axis-txt');
+          if (i === selectedPointIdx) xl.setAttribute('style', 'fill:var(--text); font-weight:700;');
+          xl.textContent = s.label;
+          svg.appendChild(xl);
+
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', x);
+          c.setAttribute('cy', basePts[i].y);
+          c.setAttribute('r', i === selectedPointIdx ? '6' : '4.2');
+          c.setAttribute('fill', i === selectedPointIdx ? 'var(--accent)' : 'var(--surface)');
+          c.setAttribute('stroke', 'var(--accent)');
+          c.setAttribute('stroke-width', '2.4');
+          c.classList.add('chart-pt');
+
+          const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          hit.setAttribute('cx', x);
+          hit.setAttribute('cy', basePts[i].y);
+          hit.setAttribute('r', '16');
+          hit.setAttribute('fill', 'transparent');
+          hit.style.cursor = 'pointer';
+          hit.addEventListener('click', () => {
+            selectedPointIdx = i;
+            renderForecasts();
+          });
+
+          svg.appendChild(c);
+          svg.appendChild(hit);
+        });
+
+        const driversCard = document.createElement('div');
+        driversCard.className = 'card';
+        driversCard.style.display = 'flex';
+        driversCard.style.flexDirection = 'column';
+        driversCard.style.gap = '10px';
+        driversCard.innerHTML = `
+          <div>
+            <div class="section-heading" style="padding:0 0 6px;">📌 Fattori Chiave (Notizie &amp; Macro)</div>
+            <ul class="bullet-list">
+              ${(fc.key_drivers || []).map((d) => `<li>${esc(d)}</li>`).join('')}
+            </ul>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:10px;">
+            <div class="section-heading" style="padding:0 0 6px;">⚠️ Rischi da Monitorare</div>
+            <ul class="bullet-list">
+              ${(fc.risks || []).map((r) => `<li>${esc(r)}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+        container.appendChild(driversCard);
+
+        const disc = document.createElement('div');
+        disc.className = 'disclaimer-txt';
+        disc.textContent = 'Simulazione AI a scopo esclusivamente informativo basata su notizie ed eventi raccolti. Non costituisce consulenza finanziaria né garanzia di rendimento futuro.';
+        container.appendChild(disc);
+      }
+
+      function renderTopicsManage() {
+        document.getElementById('api-key-input').value = geminiKey;
+        const container = document.getElementById('topics-container');
+        container.innerHTML = '';
+
+        topics.forEach((t) => {
+          const card = document.createElement('div');
+          card.className = 'topic-card';
+
+          const feedsHtml = (t.feeds || []).map((f, idx) => `
+            <div class="rss-row">
+              <span class="rss-url">${esc(f)}</span>
+              <button type="button" class="mini-btn danger" data-del-feed="${t.id}:${idx}">✕</button>
+            </div>
+          `).join('');
+
+          const isinTag = t.isin ? `<span class="isin-code-badge" style="font-size:0.65rem; padding:2px 6px;">${esc(t.isin)}</span>` : '';
+
+          card.innerHTML = `
+            <div class="topic-card-head">
+              <div class="topic-title-wrap">
+                <span class="dot" style="background:${t.color}; width:10px; height:10px;"></span>
+                <span>${t.icon} ${esc(t.name)}</span>
+                ${isinTag}
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button type="button" class="mini-btn" data-add-rss="${t.id}">+ Fonte</button>
+                <button type="button" class="mini-btn" data-edit-topic="${t.id}">✏️</button>
+                <button type="button" class="mini-btn danger" data-del-topic="${t.id}">🗑️</button>
+              </div>
+            </div>
+            <div class="rss-list">${feedsHtml || '<div class="meta-text">Nessuna fonte associata</div>'}</div>
+          `;
+          container.appendChild(card);
+        });
+
+        container.querySelectorAll('[data-add-rss]').forEach((b) => b.addEventListener('click', () => {
+          const val = prompt('Incolla URL RSS o sito web (https://...) oppure scrivi parole chiave per Google News:');
+          if (!val || !val.trim()) return;
+          const url = /^https?:\/\//i.test(val.trim()) ? val.trim() : googleRss(val.trim());
+          const t = topics.find((x) => x.id === b.dataset.addRss);
+          if (t) { t.feeds.push(url); saveState(); renderTopicsManage(); }
+        }));
+
+        container.querySelectorAll('[data-del-feed]').forEach((b) => b.addEventListener('click', () => {
+          const [tid, idx] = b.dataset.delFeed.split(':');
+          const t = topics.find((x) => x.id === tid);
+          if (t) { t.feeds.splice(Number(idx), 1); saveState(); renderTopicsManage(); }
+        }));
+
+        container.querySelectorAll('[data-edit-topic]').forEach((b) => b.addEventListener('click', () => {
+          const t = topics.find((x) => x.id === b.dataset.editTopic);
+          if (t) openTopicModal(t);
+        }));
+
+        container.querySelectorAll('[data-del-topic]').forEach((b) => b.addEventListener('click', () => {
+          if (topics.length <= 1) { alert('Mantieni almeno un tema.'); return; }
+          if (!confirm('Eliminare questo tema?')) return;
+          topics = topics.filter((x) => x.id !== b.dataset.delTopic);
+          saveState();
+          renderAll();
+        }));
+      }
+
+      document.getElementById('save-api-btn').addEventListener('click', () => {
+        geminiKey = document.getElementById('api-key-input').value.trim();
+        localStorage.setItem(KEYS.API_KEY, geminiKey);
+        renderSyncStatus();
+        alert('Chiave Gemini salvata sul dispositivo!');
+      });
+
+      document.getElementById('toggle-key-vis-btn').addEventListener('click', () => {
+        const inp = document.getElementById('api-key-input');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const payload = {
+          app: 'Radar News & Eventi',
+          exportedAt: new Date().toISOString(),
+          topics,
+          news: newsList,
+          events: eventsList,
+          forecasts: forecastsMap,
+          prices: pricesMap,
+          customPrompts: customPromptsMap
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `radar-backup-${todayIso()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+      });
+
+      document.getElementById('import-json-btn').addEventListener('click', () => {
+        document.getElementById('import-json-file').click();
+      });
+
+      document.getElementById('import-json-file').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.topics)) topics = parsed.topics;
+            if (Array.isArray(parsed.news)) newsList = parsed.news;
+            if (Array.isArray(parsed.events)) eventsList = parsed.events;
+            if (parsed.forecasts && typeof parsed.forecasts === 'object') forecastsMap = parsed.forecasts;
+            if (parsed.prices && typeof parsed.prices === 'object') pricesMap = parsed.prices;
+            if (parsed.customPrompts && typeof parsed.customPrompts === 'object') customPromptsMap = parsed.customPrompts;
+            saveState();
+            renderAll();
+            alert('Backup importato con successo!');
+          } catch (err) {
+            alert('File JSON non valido.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      function openModal(id) { document.getElementById(id).classList.add('open'); }
+      function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+      document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => {
+        if (e.target === bd) bd.classList.remove('open');
+      }));
+
+      function renderTopicPickers() {
+        const sw = document.getElementById('tm-swatches');
+        sw.innerHTML = '';
+        SWATCH_COLORS.forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `swatch ${modalColor === c ? 'selected' : ''}`;
+          b.style.background = c;
+          b.addEventListener('click', () => { modalColor = c; renderTopicPickers(); });
+          sw.appendChild(b);
+        });
+
+        const em = document.getElementById('tm-emojis');
+        em.innerHTML = '';
+        EMOJI_CHOICES.forEach((ic) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `emoji-btn ${modalEmoji === ic ? 'selected' : ''}`;
+          b.textContent = ic;
+          b.addEventListener('click', () => { modalEmoji = ic; renderTopicPickers(); });
+          em.appendChild(b);
+        });
+      }
+
+      function openTopicModal(editTopic = null) {
+        document.getElementById('edit-topic-id').value = editTopic ? editTopic.id : '';
+        document.getElementById('topic-modal-title').textContent = editTopic ? 'Modifica Tema' : 'Nuovo Tema / ISIN';
+        document.getElementById('tm-name').value = editTopic ? editTopic.name : '';
+        document.getElementById('tm-isin').value = editTopic ? (editTopic.isin || '') : '';
+        document.getElementById('tm-first-rss-wrap').style.display = editTopic ? 'none' : 'block';
+        document.getElementById('tm-rss').value = '';
+        modalColor = editTopic ? editTopic.color : SWATCH_COLORS[0];
+        modalEmoji = editTopic ? editTopic.icon : EMOJI_CHOICES[0];
+        renderTopicPickers();
+        openModal('topic-modal');
+      }
+
+      document.getElementById('open-new-topic-btn').addEventListener('click', () => openTopicModal(null));
+
+      document.getElementById('topic-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('edit-topic-id').value;
+        const name = document.getElementById('tm-name').value.trim();
+        const isin = document.getElementById('tm-isin').value.trim().toUpperCase();
+        if (!name) return;
+
+        if (editId) {
+          topics = topics.map((t) => t.id === editId ? { ...t, name, isin, color: modalColor, icon: modalEmoji } : t);
+        } else {
+          const rssRaw = document.getElementById('tm-rss').value.trim();
+          const feeds = rssRaw
+            ? [/^https?:\/\//i.test(rssRaw) ? rssRaw : googleRss(rssRaw)]
+            : [googleRss(isin || name)];
+          topics.push({
+            id: 't-' + Date.now(),
+            name,
+            isin,
+            icon: modalEmoji,
+            color: modalColor,
+            feeds
+          });
+        }
+        saveState();
+        closeModal('topic-modal');
+        renderAll();
+      });
+
+      function openManualEventModal(prefillDate = null) {
+        document.getElementById('ev-topic').innerHTML = topics.map((t) => `<option value="${t.id}">${t.icon} ${esc(t.name)}</option>`).join('');
+        document.getElementById('ev-date').value = prefillDate || todayIso();
+        document.getElementById('ev-time').value = '';
+        document.getElementById('ev-title').value = '';
+        document.getElementById('ev-reason').value = '';
+        document.getElementById('ev-notes').value = '';
+        openModal('event-modal');
+      }
+
+      document.getElementById('open-manual-ev-btn').addEventListener('click', () => openManualEventModal(activeDayDetailDate));
+
+      document.getElementById('manual-event-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('ev-title').value.trim();
+        const date = document.getElementById('ev-date').value;
+        if (!title || !date) return;
+
+        eventsList.push({
+          id: 'ev-' + Date.now(),
+          title,
+          date,
+          time: document.getElementById('ev-time').value || '',
+          reason: document.getElementById('ev-reason').value.trim(),
+          topicId: document.getElementById('ev-topic').value,
+          sourceUrl: '',
+          notes: document.getElementById('ev-notes').value.trim()
+        });
+        saveState();
+        closeModal('event-modal');
+        if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          const [yy, mm] = date.split('-').map(Number);
+          calViewYear = yy;
+          calViewMonth = mm - 1;
+        }
+        renderCalendar();
+        if (activeDayDetailDate) {
+          if (activeDayDetailDate !== date) activeDayDetailDate = date;
+          const [yy, mm, dd] = activeDayDetailDate.split('-').map(Number);
+          document.getElementById('day-nav-title').textContent = `${dd} ${MONTHS_IT[(mm || 1) - 1]} ${yy}`;
+          renderDayPageBody();
+        }
+      });
+
+      function renderAll() {
+        renderSyncStatus();
+        renderNews();
+        renderCalendar();
+        renderForecasts();
+        renderTopicsManage();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
